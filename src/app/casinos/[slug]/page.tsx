@@ -195,24 +195,25 @@ export default async function CasinoDetailPage({ params }: Props) {
             <span className="font-semibold text-paper">{casino.name}</span>
           </nav>
 
-          {/* THE BANNER — the mockup's `.banner`: the artwork whole in a 16:5
-              frame with a brass bead round it, straight under the breadcrumb.
-              Nothing at all without artwork.
+          {/* THE BANNER — the network's layout, as on goldenspinhq and as on
+              this site's offer page: the artwork WHOLE in a 16:5 frame
+              straight under the breadcrumb and NOTHING drawn behind or around
+              it. Nothing at all without artwork.
 
-              `suit-mark` draws the four suits huge in brass at 12% in the
-              bottom-right corner — the mockup's own `.banner::before`, and the
-              one piece of pure ornament on the site. It shows in the
-              LETTERBOX: `object-contain` fits the artwork inside the frame, so
-              anything that is not exactly 16:5 leaves felt at the sides, and
-              that is where the suits sit. Behind a banner that happens to fill
-              the frame they are simply covered, which costs nothing.
+              The mockup's brass bead, the raised felt well and the
+              `suit-mark` watermark are gone on purpose. All three lived in the
+              LETTERBOX — `object-contain` fits the artwork inside the frame,
+              and almost no operator banner is exactly 16:5 — so what they
+              actually decorated was the EMPTY SPACE beside the image. A brass
+              frame round two bands of felt reads as the artwork failing to
+              fill its box, not as ornament.
 
               `preload` + `fetchPriority`, not `priority`: in Next 16
               `priority` emits the preload at the browser's default Low
               priority. */}
           {banner && (
-            <div className="suit-mark relative mt-5 aspect-[16/5] overflow-hidden rounded-[24px] bg-navy-2 ring-2 ring-inset ring-accent">
-              <Image src={banner} alt={`${casino.name} banner`} fill className="relative object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
+            <div className="relative mt-5 aspect-[16/5] overflow-hidden rounded-[24px]">
+              <Image src={banner} alt={`${casino.name} banner`} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
             </div>
           )}
 

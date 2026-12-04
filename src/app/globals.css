@@ -816,23 +816,6 @@ body::before {
   border-bottom: 1px solid var(--color-line);
 }
 
-/* The banner well's suit watermark — the mockup's `.banner::before`, the
-   four suits set huge in brass at 12% in the bottom-right corner. The one
-   piece of pure ornament on the site, and `aria-hidden` by being a
-   pseudo-element at all. */
-.suit-mark::after {
-  content: '♠ ♥ ♣ ♦';
-  position: absolute;
-  right: 0.22em;
-  bottom: -0.12em;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(60px, 10vw, 130px);
-  letter-spacing: 0.1em;
-  line-height: 1;
-  color: rgba(230, 204, 146, 0.12);
-  pointer-events: none;
-}
-
 /* The italic brass emphasis inside a heading — the mockup's `h1 em` and
    `h2 em`. On a Didone this is a true cursive cut, not a slant, so the
    phrase changes voice rather than leaning over. NO underline bar: the face

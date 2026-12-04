@@ -219,14 +219,18 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             <span className="min-w-0 font-semibold text-paper [overflow-wrap:anywhere]">{offer.title}</span>
           </nav>
 
-          {/* THE BANNER — the mockup's `.banner`: the artwork whole in a 16:6
-              frame with a brass bead round it, straight under the breadcrumb.
-              Nothing at all without artwork. `suit-mark` puts the four suits
-              in the letterbox `object-contain` leaves at the sides — see the
-              same block on the casino page. */}
+          {/* THE BANNER — the network's layout, as on goldenspinhq: the
+              artwork WHOLE in a 16:6 frame straight under the breadcrumb and
+              NOTHING drawn behind or around it. The brass bead, the raised
+              felt well and the suit watermark are gone on purpose: almost
+              every offer banner is a wide image that `object-contain`
+              letterboxes, so all three decorated the EMPTY SPACE beside the
+              artwork rather than the artwork — a brass frame round a band of
+              felt, read as the image failing to fill its box. Nothing at all
+              without artwork. */}
           {banner && (
-            <div className="suit-mark relative mt-5 aspect-[16/6] overflow-hidden rounded-[24px] bg-navy-2 ring-2 ring-inset ring-accent">
-              <Image src={banner} alt={offer.title} fill className="relative object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
+            <div className="relative mt-5 aspect-[16/6] overflow-hidden rounded-[24px]">
+              <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
             </div>
           )}
 

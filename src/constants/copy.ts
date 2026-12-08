@@ -324,6 +324,11 @@ export const COPY = {
     title: 'The members’ notice.',
     subtitle: 'New tables, the rooms worth a seat, and any ranking that moved — one short email.',
     placeholder: 'you@example.com',
+    // The field's ACCESSIBLE NAME, separate from the placeholder above. A
+    // placeholder is NOT a label: it disappears on the first keystroke, so
+    // this is the only name the field has once somebody starts typing — and
+    // it should name the field, not do the selling the placeholder does.
+    emailLabel: 'Email address',
     button: 'Subscribe',
     // The two halves of the line in the HEADER STRIP — a paper band directly
     // under the header, outside it, so it scrolls away once it has been seen.

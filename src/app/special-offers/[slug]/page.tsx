@@ -223,21 +223,6 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             <span className="min-w-0 font-semibold text-paper [overflow-wrap:anywhere]">{offer.title}</span>
           </nav>
 
-          {/* THE BANNER — the network's layout, as on goldenspinhq: the
-              artwork WHOLE in a 16:6 frame straight under the breadcrumb and
-              NOTHING drawn behind or around it. The brass bead, the raised
-              felt well and the suit watermark are gone on purpose: almost
-              every offer banner is a wide image that `object-contain`
-              letterboxes, so all three decorated the EMPTY SPACE beside the
-              artwork rather than the artwork — a brass frame round a band of
-              felt, read as the image failing to fill its box. Nothing at all
-              without artwork. */}
-          {banner && (
-            <div className="relative mt-5 aspect-[16/6] overflow-hidden rounded-[24px]">
-              <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
-            </div>
-          )}
-
           {/* The offer's card — the mockup's `.side`: type and casino, the
               title, the rating and who offers it, the amount, then Claim (or
               the expired notice) and the way to the casino's review. */}
@@ -325,6 +310,23 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               </p>
             </div>
           </header>
+
+          {/* THE BANNER — the network's layout, as on goldenspinhq: the
+              artwork WHOLE in a 16:6 frame BELOW the offer sheet — the Claim
+              button is what this page exists for, and 16:6 of artwork ahead of
+              it pushed the button off a phone screen — and NOTHING drawn
+              behind or around it. The brass bead, the raised
+              felt well and the suit watermark are gone on purpose: almost
+              every offer banner is a wide image that `object-contain`
+              letterboxes, so all three decorated the EMPTY SPACE beside the
+              artwork rather than the artwork — a brass frame round a band of
+              felt, read as the image failing to fill its box. Nothing at all
+              without artwork. */}
+          {banner && (
+            <div className="relative mt-5 aspect-[16/6] overflow-hidden rounded-[24px]">
+              <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
+            </div>
+          )}
 
           {offer.terms && <BonusTerms terms={offer.terms} />}
 

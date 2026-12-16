@@ -408,11 +408,12 @@ body::before {
 
 /* Smaller again, and only the cookie banner uses it: that card is deliberately
    a thin band along the bottom edge, so its two buttons give up the 44px the
-   rest of the site keeps. Still well over the 24px WCAG 2.5.8 minimum. */
+   rest of the site keeps. 32px is the floor — still over the 24px WCAG
+   2.5.8 minimum, and small enough that nothing below it stays tappable. */
 .btn-2xs {
-  min-height: 36px;
-  padding: 0 12px;
-  font-size: 12px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 11px;
 }
 
 /* Kept so the shared vocabulary resolves. Nothing on this site transforms on

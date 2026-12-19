@@ -449,7 +449,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             begin somewhere. That line is the mockup's own
             `rgba(201,164,92,.4)`: decorative, dividing two of this site's own
             grounds, which is the one job a faint rule is right for. */}
-        <footer className="relative mt-[110px] border-t border-accent/40 bg-navy text-night-muted">
+        <footer className="relative mt-[72px] border-t border-accent/40 bg-navy text-night-muted">
           <div className={`${WRAP} relative pb-7 pt-16`}>
             <div className="flex flex-wrap justify-between gap-10">
               <div className="max-w-[360px] flex-[1_1_260px]">

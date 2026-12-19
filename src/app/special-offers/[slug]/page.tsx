@@ -205,6 +205,74 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
     ? ((await getBonusCategory(offer.bonus_category_slug))?.offers ?? []).filter((o) => o.id !== offer.id).slice(0, 3)
     : []
 
+  /**
+   * A claim button says WHAT IT GIVES, and no more: "Claim 100 Free Spins"
+   * (owner's call, 2026-12-19). It can only come from `bonuses`, which is a sentence an
+   * editor wrote and not a field with a shape: its first clause, and only
+   * while that is short enough to stay on one line inside a button. Anything
+   * longer falls back to this site's own standing claim label.
+   */
+  const bonusHeadline = (offer.bonuses ?? '')
+    .split(/[.·|]/)[0]
+    // Everything from here on is a CONDITION, not the prize — "for
+    // Registration", "on your first deposit" — and it is what pushed the
+    // button onto two lines.
+    .split(/\s+(?:for|on|upon|after|when|with)\s+/i)[0]
+    .trim()
+  const claimLabel = bonusHeadline !== '' && bonusHeadline.length <= 28
+    ? `Claim ${bonusHeadline}`
+    : COPY.specialOffers.claim
+
+  /**
+   * The line under the button. Only facts we hold.
+   *
+   * The mockup reads "No deposit · takes about 2 minutes · T&Cs apply · 18+".
+   * "No deposit" and "two minutes" are claims about an operator's signup flow
+   * this API cannot support — `min_deposit` null means NOT STATED, which is
+   * not the same as none — so the deposit clause appears only when there is a
+   * figure to print, and the invented timing never does.
+   */
+  const microcopy = [
+    offer.terms?.min_deposit?.trim() ? `Min deposit ${offer.terms.min_deposit.trim()}` : null,
+    'T&Cs apply',
+    '18+',
+  ].filter((p): p is string => p !== null).join(' · ')
+
+  const bonusCode = offer.terms?.bonus_code?.trim() ?? ''
+
+  /** "Claim it in 3 steps" — written from the operator's name and whether a
+      bonus code exists; everything else is true of every offer here. */
+  const steps: Array<{ title: string; body: string }> = [
+    {
+      title: `Open ${offer.casino?.name ?? 'the casino'}`,
+      body: 'Use the button above, so the offer is tied to the account you create.',
+    },
+    {
+      title: 'Register and verify your email',
+      body: 'The casino confirms the address before it credits anything.',
+    },
+    bonusCode !== ''
+      ? {
+          title: `Enter the code ${bonusCode}`,
+          body: 'Add it where the casino asks for a bonus code, before you finish the claim.',
+        }
+      : {
+          title: 'Claim it in your account',
+          body: 'The bonus appears in your account once the casino has approved the claim.',
+        },
+  ]
+
+  /** Whether Key terms has anything to put in it — a heading over an empty
+      card reads as terms withheld rather than terms never stated. */
+  const hasTerms = !!offer.terms && (
+    !!offer.terms.wagering_requirement?.trim() ||
+    !!offer.terms.min_deposit?.trim() ||
+    !!offer.terms.max_cashout?.trim() ||
+    !!offer.terms.bonus_code?.trim() ||
+    !!offer.terms.terms_url ||
+    !!offer.terms.expires_at
+  )
+
   return (
     <>
       {/* Records this visit, but only if the visitor accepted in the
@@ -223,168 +291,151 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             <span className="min-w-0 font-semibold text-paper [overflow-wrap:anywhere]">{offer.title}</span>
           </nav>
 
-          {/* THE BANNER — the network's layout, as on goldenspinhq: the
-              artwork WHOLE in a 16:6 frame straight under the breadcrumb and
-              NOTHING drawn behind or around it. The brass bead, the raised
-              felt well and the suit watermark are gone on purpose: almost
-              every offer banner is a wide image that `object-contain`
-              letterboxes, so all three decorated the EMPTY SPACE beside the
-              artwork rather than the artwork — a brass frame round a band of
-              felt, read as the image failing to fill its box. Nothing at all
-              without artwork. */}
-          {banner && (
-            <div className="relative mt-5 aspect-[16/6] overflow-hidden rounded-[24px]">
-              <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
-            </div>
-          )}
+        {/* ── HERO ───────────────────────────────────────────────────────────
+            CENTRED, and the button is the whole point of it (owner's mockup,
+            2026-12-19): kicker, headline, ONE giant claim, the microcopy — and
+            the artwork BELOW it rather than above, which is the order this
+            page carried until today. A reader arriving from a listing has
+            already seen the artwork; what they came for is the headline and a
+            way to take it, and neither should be below the fold.
 
-          {/* The offer's card — the mockup's `.side`: type and casino, the
-              title, the rating and who offers it, the amount, then Claim (or
-              the expired notice) and the way to the casino's review. */}
-          {/* CLAIM FIRST, straight under the artwork, then the title, the rating
-              and the amount — the same order on a phone and on a desktop
-              (reordered 2026-12-16). This card used to split into text | CTA from
-              lg, which left the button three or four blocks below the artwork on a
-              phone. One column now at every width; the buttons stretch below sm and
-              take their own width above it, so a full-measure card never grows a
-              full-measure button. */}
-          <header className="faq-sheet mt-6 flex flex-col gap-7 px-6 py-7 sm:px-10 sm:py-11">
-            <div className="flex flex-col items-stretch gap-3 sm:w-fit">
-              {/* An EXPIRED offer keeps its page — the URL stays valid and the
-                  terms stay readable — but it is never presented as claimable:
-                  the CTA becomes a plain statement, so a visitor who followed an
-                  old link understands why there is nothing to press. */}
-              {offer.terms?.expired ? (
-                <p className="rounded-xl border border-line-strong bg-surface px-5 py-4 text-[14px] font-semibold text-ink-soft">
-                  This offer ended
-                  {offer.terms.expires_at ? (
-                    <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
-                  ) : null}
-                  . It is no longer available to claim.{' '}
-                  <Link href="/special-offers" className="text-brand underline underline-offset-2 hover:text-brand-dark">
-                    See current offers
-                  </Link>
-                </p>
-              ) : (
-                showClaim && (
-                  <a
-                    href={offer.affiliate_url!}
-                    target="_blank"
-                    rel="nofollow sponsored noopener"
-                    className="btn-or w-full"
-                  >
-                    {COPY.specialOffers.claim}
-                  </a>
-                )
-              )}
-              {offer.casino && (
-                <Link href={`/casinos/${offer.casino.slug}`} className="btn-ln w-full">
-                  Read the full review <span aria-hidden>→</span>
-                </Link>
-              )}
-            </div>
+            The column is narrower than the page on purpose. A centred headline
+            running the full measure is unreadable, and a centred button in the
+            middle of a 1200px row has nothing to sit against. */}
+        <section className="mx-auto max-w-[780px] pt-6 text-center sm:pt-8">
+          {kicker && <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">{kicker}</p>}
 
-            <div className="flex min-w-0 flex-col gap-3">
-              {kicker && <p className="lbl text-[12.5px] text-brand">{kicker}</p>}
-              <h1 className="font-display text-[clamp(28px,4.4vw,46px)] text-ink [overflow-wrap:anywhere]">
-                {offer.title}
-              </h1>
-              {/* THE RATING, only when there IS one — an offer whose rating
-                  has never been set comes back as 0, and five empty stars
-                  beside "0.0" reads as rated zero rather than unrated. The
-                  clone printed it unconditionally here while its own card
-                  gated it, so the same offer said two different things on two
-                  pages. */}
-              <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14px] font-semibold text-muted">
-                {offer.rating > 0 && (
-                  <>
-                    <Stars rating={offer.rating} />
-                    <span className="tabular-nums">{offer.rating.toFixed(1)} / 5</span>
-                  </>
-                )}
-                {offer.casino && (
-                  <>
-                    {offer.rating > 0 && <span aria-hidden>·</span>}
-                    <span>
-                      Offer by{' '}
-                      <Link href={`/casinos/${offer.casino.slug}`} className="inline-flex min-h-11 items-center font-bold text-brand underline-offset-2 hover:underline">
-                        {offer.casino.name}
-                      </Link>
-                    </span>
-                  </>
-                )}
-              </p>
-              {offer.bonuses && (
-                <p className="deep-panel font-display mt-1 px-6 py-5 text-[clamp(20px,2.4vw,26px)] [overflow-wrap:anywhere]">
-                  {offer.bonuses}
-                </p>
-              )}
-            </div>
-          </header>
+          <h1 className="font-display mt-4 text-[clamp(30px,5vw,52px)] leading-[1.06] text-paper [overflow-wrap:anywhere]">{offer.title}</h1>
 
-          {offer.terms && <BonusTerms terms={offer.terms} />}
+          {/* An EXPIRED offer keeps its page — the URL stays valid and the
+              terms stay readable — but is never presented as claimable. */}
+          {offer.terms?.expired ? (
+            <p className="mx-auto mt-7 max-w-[560px] rounded-[18px] border border-line bg-felt-raised px-5 py-4 text-sm font-medium text-cream-muted">
+              This offer ended
+              {offer.terms.expires_at ? (
+                <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
+              ) : null}
+              . It is no longer available to claim.{' '}
+              <Link href="/special-offers" className="underline underline-offset-4">
+                See current offers
+              </Link>
+            </p>
+          ) : showClaim ? (
+            <>
+              <a
+                href={offer.affiliate_url!}
+                target="_blank"
+                rel="nofollow sponsored noopener"
+                className="btn-or mt-6 w-full sm:w-auto"
+              >
+                {claimLabel} <span aria-hidden className="ml-2">→</span>
+              </a>
+              <p className="mt-3 text-[13px] text-cream-muted">{microcopy}</p>
+            </>
+          ) : null}
 
-          {offer.description && (
-            <section className="mt-11" aria-labelledby="about-offer">
-              <h2 id="about-offer" className="font-display mb-4 text-[clamp(28px,3vw,40px)] text-paper">
-                About this offer
-              </h2>
-              <div
-                className="faq-sheet prose max-w-none px-6 py-7 prose-p:max-w-[72ch] prose-p:text-[17px] prose-p:leading-[1.8] sm:px-10 sm:py-9"
-                dangerouslySetInnerHTML={{ __html: offer.description }}
-              />
-            </section>
-          )}
-
-          {/* How to claim — only where there IS something to claim. */}
-          {showClaim && (
-            <section className="mt-8" aria-labelledby="how-to-claim">
-              <h2 id="how-to-claim" className="font-display mb-4 text-[clamp(28px,3vw,40px)] text-paper">
-                How to claim
-              </h2>
-              <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3" role="list">
-                {[
-                  `Open ${offer.casino?.name ?? 'the casino'} with the button on this page.`,
-                  'Finish registration and verify your account.',
-                  'Read the operator’s terms, then opt in where the offer asks you to.',
-                ].map((step, i) => (
-                  <li key={step} className="step p-6 text-ink-soft">
-                    <b aria-hidden className="lbl mb-2.5 block text-[12.5px] text-brand">STEP {String(i + 1).padStart(2, '0')}</b>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
-
-          {moreOffers.length > 0 && offer.bonus_category_slug && (
-            <section className="mt-14" aria-labelledby="more-offers">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <h2 id="more-offers" className="font-display text-[clamp(28px,3vw,40px)] text-paper">
-                  More {offer.bonus_category_name ?? 'offers'}
-                </h2>
-                <Link href={`/bonuses/${offer.bonus_category_slug}`} className="inline-flex min-h-11 items-center font-bold text-accent-light transition-colors hover:text-paper">
-                  View all <span aria-hidden className="ml-1">→</span>
-                </Link>
-              </div>
-              <ul className="faq-sheet mt-5 overflow-hidden" role="list">
-                {moreOffers.map((o) => <OfferRow key={o.id} offer={o} heading="h3" />)}
-              </ul>
-            </section>
-          )}
-
-          {/* The 18+ / T&Cs line CLOSES the page (moved here 2026-12-16).
-              It used to sit under the Claim button, inside the offer card; the
-              owner asked for it at the foot of the page. Same words, same link,
-              still in the indexed HTML — only the position moved. */}
-          <p className="mt-12 text-[13px] text-muted">
-            18+. T&amp;Cs apply — read the full conditions on the operator&apos;s own site before
-            depositing.{' '}
-            <Link href="/responsible-gambling" className="text-brand underline underline-offset-2 hover:text-brand-dark">
-              Play responsibly
-            </Link>
-            .
+          <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm font-semibold text-cream-muted">
+            <Stars rating={offer.rating} />
+            {offer.rating.toFixed(1)}
+            {offer.casino && (
+              <>
+                {' · Offer by '}
+                <Link href={`/casinos/${offer.casino.slug}`} className="text-accent-light transition-colors hover:text-paper">{offer.casino.name}</Link>
+              </>
+            )}
           </p>
+        </section>
+
+        {banner && (
+          <div className="relative mx-auto mt-7 aspect-[16/7] max-w-[1000px] overflow-hidden rounded-[24px]">
+            {/* `preload` + `fetchPriority`, not `priority`: in Next 16
+                `priority` emits the preload at the browser's default Low
+                priority, and this image is the mobile LCP. */}
+            <Image src={banner} alt={offer.title} fill className="object-contain object-center" sizes={BANNER_SIZES} preload fetchPriority="high" />
+          </div>
+        )}
+
+        {/* The bonus headline, confirming under the artwork what the button
+            promised above it. The mockup's "✓ No deposit needed · just register
+            and verify" is this field — an editor's own sentence — and never a
+            claim this page composes. */}
+        {offer.bonuses && (
+          <p className="mx-auto mt-6 flex max-w-[640px] items-center justify-center gap-2.5 rounded-[18px] border border-line bg-cream px-5 py-4 text-center text-[17px] font-semibold text-ink">
+            <span aria-hidden className="text-brand">✓</span>
+            {offer.bonuses}
+          </p>
+        )}
+
+        {/* ── CLAIM IT IN 3 STEPS ─────────────────────────────────────────── */}
+        {showClaim && (
+          <section className="mt-12" aria-labelledby="how-to-claim">
+            <h2 id="how-to-claim" className="font-display mb-4 text-[clamp(28px,3vw,40px)] text-paper">Claim it in 3 steps</h2>
+            <ol className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-3" role="list">
+              {steps.map((step, i) => (
+                <li key={step.title} className="rounded-[18px] border border-line bg-cream p-5 text-ink">
+                  <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-brand font-display text-[18px] text-paper">{i + 1}</span>
+                  <h3 className="font-display mt-4 text-[20px] text-ink">{step.title}</h3>
+                  <p className="mt-2 text-[15px] leading-[1.6] text-ink-soft">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* ── KEY TERMS ────────────────────────────────────────────────────
+            Unchanged content, given the heading the mockup gives it. */}
+        {hasTerms && offer.terms && (
+          <section className="mt-12" aria-labelledby="key-terms">
+            <h2 id="key-terms" className="font-display mb-4 text-[clamp(28px,3vw,40px)] text-paper">Key terms</h2>
+            <BonusTerms terms={offer.terms} />
+          </section>
+        )}
+
+        {offer.description && (
+          <section className="mt-12" aria-labelledby="about-offer">
+            <h2 id="about-offer" className="font-display mb-4 text-[clamp(28px,3vw,40px)] text-paper">About this offer</h2>
+            <div className="faq-sheet prose max-w-none px-6 py-7 prose-p:max-w-[72ch] prose-p:text-[17px] prose-p:leading-[1.8] sm:px-10 sm:py-9" dangerouslySetInnerHTML={{ __html: offer.description }} />
+          </section>
+        )}
+
+        {/* The second button of the old pair, as the mockup has it: a link,
+            under the terms it belongs with. */}
+        {offer.casino && (
+          <p className="mt-10">
+            <Link
+              href={`/casinos/${offer.casino.slug}`}
+              className="-my-3 inline-flex min-h-11 items-center py-3 text-[17px] font-bold text-accent-light underline underline-offset-4 transition-colors hover:text-paper"
+            >
+              Read the full {offer.casino.name} review
+            </Link>
+          </p>
+        )}
+
+        {moreOffers.length > 0 && offer.bonus_category_slug && (
+          <section className="mt-12" aria-labelledby="more-offers">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="more-offers" className="font-display text-[clamp(28px,3vw,40px)] text-paper">
+                More {offer.bonus_category_name ?? 'offers'}
+              </h2>
+              <Link href={`/bonuses/${offer.bonus_category_slug}`} className="inline-flex min-h-11 items-center font-bold text-accent-light transition-colors hover:text-paper">
+                View all <span aria-hidden className="ml-1">→</span>
+              </Link>
+            </div>
+            <ul className="faq-sheet mt-5 overflow-hidden" role="list">
+              {moreOffers.map((o) => <OfferRow key={o.id} offer={o} heading="h3" />)}
+            </ul>
+          </section>
+        )}
+
+
+        {/* The 18+ line CLOSES the page, and names the commission — the
+            mockup's own footnote, and the disclosure an affiliate page owes
+            its reader whether or not a mockup asks for it. */}
+        <p className="mt-10 text-xs leading-relaxed text-cream-muted">
+          <b>18+ only.</b> Gambling can be addictive — set limits and stop when it stops being fun. T&amp;Cs apply;
+          read the full conditions on the operator&apos;s own site before depositing. We earn a commission if you
+          sign up through our links.
+        </p>
         </div>
       </main>
     </>

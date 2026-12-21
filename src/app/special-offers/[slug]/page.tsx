@@ -307,9 +307,9 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
       <main className="pb-4">
         <div className={WRAP}>
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-2 pt-6 text-[14px] text-cream-muted">
-            <Link href="/" className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-accent-light">Home</Link>
+            <Link href="/" className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-accent-light">{copy?.breadcrumb_home ?? 'Home'}</Link>
             <span aria-hidden>/</span>
-            <Link href="/special-offers" className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-accent-light">{COPY.nav.specialOffers}</Link>
+            <Link href="/special-offers" className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-accent-light">{copy?.breadcrumb_offers ?? COPY.nav.specialOffers}</Link>
             <span aria-hidden>/</span>
             <span className="min-w-0 font-semibold text-paper [overflow-wrap:anywhere]">{offer.title}</span>
           </nav>
@@ -334,13 +334,17 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
               terms stay readable — but is never presented as claimable. */}
           {offer.terms?.expired ? (
             <p className="mx-auto mt-7 max-w-[560px] rounded-[18px] border border-line bg-felt-raised px-5 py-4 text-sm font-medium text-cream-muted">
-              This offer ended
-              {offer.terms.expires_at ? (
-                <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
-              ) : null}
-              . It is no longer available to claim.{' '}
+              {copy?.expired_note ?? (
+                <>
+                  This offer ended
+                  {offer.terms.expires_at ? (
+                    <> on <time dateTime={offer.terms.expires_at}>{offer.terms.expires_at}</time></>
+                  ) : null}
+                  . It is no longer available to claim.
+                </>
+              )}{' '}
               <Link href="/special-offers" className="underline underline-offset-4">
-                See current offers
+                {copy?.expired_link ?? 'See current offers'}
               </Link>
             </p>
           ) : showClaim ? (
@@ -362,7 +366,7 @@ export default async function SpecialOfferDetailPage({ params }: Props) {
             {offer.rating.toFixed(1)}
             {offer.casino && (
               <>
-                {' · Offer by '}
+                {` · ${copy?.hero_offer_by ?? 'Offer by'} `}
                 <Link href={`/casinos/${offer.casino.slug}`} className="text-accent-light transition-colors hover:text-paper">{offer.casino.name}</Link>
               </>
             )}

@@ -182,7 +182,7 @@ export default function SpecialOfferCard({ offer }: { offer: SpecialOffer; logo?
               <a
                 href={offer.affiliate_url}
                 target="_blank"
-                rel="nofollow sponsored noopener"
+                rel="nofollow sponsored noopener" data-offer-id={offer.id}
                 className="btn-or btn-sm btn-flat"
               >
                 {COPY.specialOffers.claim}
@@ -258,7 +258,7 @@ export function OfferRow({ offer, logo: logoOverride, heading: Heading = 'h4' }:
       <div className="relative z-10 col-span-2 flex items-center justify-end gap-3 sm:col-span-1">
         {claimable ? (
           offer.affiliate_url ? (
-            <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" className="btn-or btn-sm btn-flat">Claim</a>
+            <a href={offer.affiliate_url} target="_blank" rel="nofollow sponsored noopener" data-offer-id={offer.id} className="btn-or btn-sm btn-flat">Claim</a>
           ) : (
             // No affiliate URL of its own: the offer's page is the only place
             // that can lead to the operator. An internal link, so no sponsored rel.
